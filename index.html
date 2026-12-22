@@ -16,6 +16,34 @@
   />
   <link rel="stylesheet" href="style.css" />
 </head>
+  <script>
+  (function () {
+    function unlockCover() {
+      var audio = document.getElementById("bgAudio");
+      if (audio) {
+        audio.volume = 0.3;
+        audio.play().catch(function () {});
+      }
+      var cover = document.getElementById("coverScreen");
+      if (cover) {
+        cover.style.transition = "opacity 0.35s ease";
+        cover.style.opacity = "0";
+        cover.style.pointerEvents = "none";
+        setTimeout(function () {
+          cover.style.display = "none";
+          cover.classList.add("hidden");
+        }, 360);
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      if (e.target && e.target.closest("#openCoverBtn")) {
+        e.preventDefault();
+        unlockCover();
+      }
+    }, true);
+  })();
+</script>
 <body>
   <!-- Continuous Falling Hearts & Stars Layer (Left & Right Sides Only) -->
   <div class="falling-layer" id="fallingLayer" aria-hidden="true"></div>
