@@ -2,7 +2,10 @@ const RSVP_WHATSAPP_NUMBER = "8801641381288"; // Replace with your WhatsApp numb
 const RECEPTION_DATE = new Date("2027-01-17T19:00:00+06:00").getTime();
 const BG_MUSIC_VOLUME = 0.3;
 
-document.getElementById("waDisplayNum").textContent = `(${RSVP_WHATSAPP_NUMBER})`;
+const waDisplayNum = document.getElementById("waDisplayNum");
+if (waDisplayNum) {
+  waDisplayNum.textContent = `(${RSVP_WHATSAPP_NUMBER})`;
+}
 
 let selectedStatus = "Joyfully Attending";
 const audio = document.getElementById("bgAudio");
@@ -12,17 +15,27 @@ if (audio) {
 }
 
 // Start music when opening the invitation, then flip the 3D LOVE book
-document.getElementById("openCoverBtn").addEventListener("click", () => {
+const openCoverBtn = document.getElementById("openCoverBtn");
+const coverScreen = document.getElementById("coverScreen");
+
+function openInvitationCover() {
   if (audio && audio.paused) {
     audio.volume = BG_MUSIC_VOLUME;
     audio.play().catch(() => {});
   }
-  const cover = document.getElementById("coverScreen");
-  cover.classList.add("opening");
+  if (!coverScreen) return;
+  coverScreen.classList.add("opening");
   setTimeout(() => {
-    cover.classList.add("hidden");
-  }, 1150);
-});
+    coverScreen.classList.add("hidden");
+  }, 750);
+}
+
+if (openCoverBtn) {
+  openCoverBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openInvitationCover();
+  });
+}
 
 // Pull-to-Reveal Tassel
 const tasselBtn = document.getElementById("tasselBtn");
@@ -35,6 +48,7 @@ let dragDeltaY = 0;
 
 function setTasselState(open) {
   isTasselOpen = open;
+  if (!tasselBtn || !revealStatus) return;
   tasselBtn.classList.toggle("open", open);
   tasselBtn.setAttribute("aria-expanded", String(open));
   revealStatus.textContent = open
@@ -42,30 +56,35 @@ function setTasselState(open) {
     : "PULL OR TAP TASSEL";
 }
 
-tasselBtn.addEventListener("click", () => setTasselState(!isTasselOpen));
-
-tasselHandle.addEventListener("pointerdown", (e) => {
-  isDragging = true;
-  dragStartY = e.clientY;
-  dragDeltaY = 0;
-  tasselHandle.setPointerCapture(e.pointerId);
-});
-
-tasselHandle.addEventListener("pointermove", (e) => {
-  if (!isDragging) return;
-  dragDeltaY = Math.max(-12, Math.min(85, e.clientY - dragStartY));
-  tasselHandle.style.transform = `translateY(${dragDeltaY}px)`;
-});
-
-function finishPull() {
-  if (!isDragging) return;
-  isDragging = false;
-  tasselHandle.style.transform = "";
-  setTasselState(!isTasselOpen);
-  dragDeltaY = 0;
+if (tasselBtn) {
+  tasselBtn.addEventListener("click", () => setTasselState(!isTasselOpen));
 }
-tasselHandle.addEventListener("pointerup", finishPull);
-tasselHandle.addEventListener("pointercancel", finishPull);
+
+if (tasselHandle) {
+  tasselHandle.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    dragStartY = e.clientY;
+    dragDeltaY = 0;
+    tasselHandle.setPointerCapture(e.pointerId);
+  });
+
+  tasselHandle.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    dragDeltaY = Math.max(-12, Math.min(85, e.clientY - dragStartY));
+    tasselHandle.style.transform = `translateY(${dragDeltaY}px)`;
+  });
+
+  function finishPull() {
+    if (!isDragging) return;
+    isDragging = false;
+    tasselHandle.style.transform = "";
+    setTasselState(!isTasselOpen);
+    dragDeltaY = 0;
+  }
+
+  tasselHandle.addEventListener("pointerup", finishPull);
+  tasselHandle.addEventListener("pointercancel", finishPull);
+}
 
 // Envelope Toggle
 const envelopeStage = document.getElementById("envelopeStage");
@@ -73,31 +92,41 @@ const envelopeToggle = document.getElementById("envelopeToggle");
 const envelopeNote = document.getElementById("envelopeNote");
 
 function toggleEnvelope() {
+  if (!envelopeStage || !envelopeToggle || !envelopeNote) return;
   const isOpen = envelopeStage.classList.toggle("open");
   envelopeToggle.setAttribute("aria-expanded", String(isOpen));
   envelopeNote.textContent = isOpen
     ? "TAP ENVELOPE TO CLOSE"
     : "TAP ENVELOPE TO OPEN";
 }
-envelopeToggle.addEventListener("click", toggleEnvelope);
-envelopeToggle.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    toggleEnvelope();
-  }
-});
+
+if (envelopeToggle) {
+  envelopeToggle.addEventListener("click", toggleEnvelope);
+  envelopeToggle.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleEnvelope();
+    }
+  });
+}
 
 // Countdown Timer
 function updateCountdown() {
+  const daysEl = document.getElementById("cd-days");
+  const hoursEl = document.getElementById("cd-hours");
+  const minsEl = document.getElementById("cd-mins");
+  const secsEl = document.getElementById("cd-secs");
+  if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
   const diff = Math.max(0, RECEPTION_DATE - Date.now());
   const d = Math.floor(diff / (1000 * 60 * 60 * 24));
   const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
   const m = Math.floor((diff / (1000 * 60)) % 60);
   const s = Math.floor((diff / 1000) % 60);
-  document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
-  document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
-  document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
-  document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+  daysEl.textContent = String(d).padStart(2, "0");
+  hoursEl.textContent = String(h).padStart(2, "0");
+  minsEl.textContent = String(m).padStart(2, "0");
+  secsEl.textContent = String(s).padStart(2, "0");
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
@@ -107,31 +136,38 @@ document.querySelectorAll(".choice-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    selectedStatus = btn.getAttribute("data-status");
+    selectedStatus = btn.getAttribute("data-status") || "Joyfully Attending";
   });
 });
 
 // WhatsApp RSVP Submit
-document.getElementById("rsvpForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = document.getElementById("guestName").value.trim() || "Guest";
-  const guests = document.getElementById("guestCount").value || "1";
-  const msg = `Assalamu Alaikum! RSVP for Shanto & Shammi Reception:\nName: ${name}\nAttendance: ${selectedStatus}\nGuests: ${guests}`;
-  window.open(`https://wa.me/${RSVP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-});
+const rsvpForm = document.getElementById("rsvpForm");
+if (rsvpForm) {
+  rsvpForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById("guestName");
+    const countInput = document.getElementById("guestCount");
+    const name = (nameInput && nameInput.value.trim()) || "Guest";
+    const guests = (countInput && countInput.value) || "1";
+    const msg = `Assalamu Alaikum! RSVP for Shanto & Shammi Reception:\nName: ${name}\nAttendance: ${selectedStatus}\nGuests: ${guests}`;
+    window.open(`https://wa.me/${RSVP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  });
+}
 
 // Copy Link Button
-document.getElementById("shareBtn").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(window.location.href);
-    const btn = document.getElementById("shareBtn");
-    const prev = btn.textContent;
-    btn.textContent = "Link copied!";
-    setTimeout(() => { btn.textContent = prev; }, 1800);
-  } catch {
-    alert(window.location.href);
-  }
-});
+const shareBtn = document.getElementById("shareBtn");
+if (shareBtn) {
+  shareBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      const prev = shareBtn.textContent;
+      shareBtn.textContent = "Link copied!";
+      setTimeout(() => { shareBtn.textContent = prev; }, 1800);
+    } catch {
+      alert(window.location.href);
+    }
+  });
+}
 
 // Scroll Reveal (IntersectionObserver)
 const revealTargets = document.querySelectorAll(
