@@ -16,34 +16,6 @@
   />
   <link rel="stylesheet" href="style.css" />
 </head>
-  <script>
-  (function () {
-    function unlockCover() {
-      var audio = document.getElementById("bgAudio");
-      if (audio) {
-        audio.volume = 0.3;
-        audio.play().catch(function () {});
-      }
-      var cover = document.getElementById("coverScreen");
-      if (cover) {
-        cover.style.transition = "opacity 0.35s ease";
-        cover.style.opacity = "0";
-        cover.style.pointerEvents = "none";
-        setTimeout(function () {
-          cover.style.display = "none";
-          cover.classList.add("hidden");
-        }, 360);
-      }
-    }
-
-    document.addEventListener("click", function (e) {
-      if (e.target && e.target.closest("#openCoverBtn")) {
-        e.preventDefault();
-        unlockCover();
-      }
-    }, true);
-  })();
-</script>
 <body>
   <!-- Continuous Falling Hearts & Stars Layer (Left & Right Sides Only) -->
   <div class="falling-layer" id="fallingLayer" aria-hidden="true"></div>
@@ -165,6 +137,7 @@
   </div>
 
   <!-- Background Audio -->
+  <button type="button" class="music-btn" id="musicBtn" hidden></button>
   <audio id="bgAudio" loop preload="auto" src="assets/bg-music.mp3"></audio>
 
   <main class="sheet-wrap" id="top">
@@ -207,11 +180,11 @@
         <button type="button" class="tassel-card" id="tasselBtn" aria-expanded="false">
           <div class="tassel-closed">
             <div class="cal-icon">📅</div>
-            <h3>The Reception Date</h3>
+            <h3>The Auspicious Date</h3>
             <p>Pull down or tap the tassel below</p>
           </div>
           <div class="tassel-open">
-            <span class="pink-pill">RECEPTION CEREMONY</span>
+            <span class="pink-pill">WEDDING RECEPTION</span>
             <strong class="big-date">17 January 2027 • 7:00 PM</strong>
             <p class="gold-line-text">Sunday</p>
             <hr class="hairline" />
@@ -231,7 +204,7 @@
     <!-- 3. Countdown + Google Calendar -->
     <section class="block-section">
       <p class="gold-kicker">COUNTING EVERY MOMENT</p>
-      <h2 class="serif-heading">Until Reception</h2>
+      <h2 class="serif-heading">Until We Celebrate</h2>
       <div class="divider-diamond"><span>◆</span></div>
 
       <div class="cd-row">
@@ -243,7 +216,7 @@
 
       <div class="stack-actions">
         <a class="gold-pill-btn" target="_blank" rel="noopener"
-           href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shanto+%26+Shammi+Reception&dates=20270117T130000Z/20270117T170000Z&location=Dhanmondi+Party+Center,+Dhaka">
+           href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shanto+%26+Shammi+Wedding+Reception&dates=20270117T130000Z/20270117T170000Z&location=Dhanmondi+Party+Center,+Dhaka">
           📅 Add to Google Calendar
         </a>
       </div>
@@ -254,7 +227,7 @@
       <p class="gold-kicker">A FORMAL INVITATION</p>
       <h2 class="serif-heading">Open Our Letter</h2>
       <p class="sub-copy tight-sub">
-        Tap the champagne-gold wax seal to open the formal reception invitation from our families.
+        Tap the champagne-gold wax seal to open the formal invitation from our family.
       </p>
 
       <div class="envelope-stage" id="envelopeStage">
@@ -265,18 +238,16 @@
             <h3 style="margin:0 0 14px;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;color:#b8921e;letter-spacing:0.2px;text-align:center;">With Joy &amp; Gratitude</h3>
 
             <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-size:13.8px;line-height:1.68;color:#7a565d;font-weight:400;text-align:center;">
-              <strong style="color:#6d3e49;font-weight:700;">Md Habibur Rahman &amp; Ranu Rahman</strong><br />
-              together with<br />
-              <strong style="color:#6d3e49;font-weight:700;">Md. Shawpon &amp; Shahanaj Begum</strong><br />
-              warmly request the honor of your presence<br />
-              and blessings at the wedding reception of their<br />
-              beloved children,<br />
-              <strong style="color:#6d3e49;font-weight:700;">Shanto Islam &amp; Shammi Akter</strong>,<br />
-              on<br />
-              <strong style="color:#6d3e49;font-weight:700;">Sunday, 17 January 2027</strong>.
+              <strong style="color:#6d3e49;font-weight:700;">Md. Habibur Rahman &amp; Ranu Rahman</strong><br />
+              warmly request the honor of your presence
+              and blessings at the wedding reception of their son,<br />
+              <strong style="color:#6d3e49;font-weight:700;">Shanto Islam</strong><br />
+              and his bride<br />
+              <strong style="color:#6d3e49;font-weight:700;">Shammi Akter</strong><br />
+              on <strong style="color:#6d3e49;font-weight:700;">Sunday, 17 January 2027</strong>.
             </p>
 
-            <p style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:14.5px;font-weight:700;font-style:italic;color:#4a232d;text-align:center;">With Love, Both Families</p>
+            <p style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:14.5px;font-weight:700;font-style:italic;color:#4a232d;text-align:center;">With Love, The Family</p>
           </div>
           <div class="env-flap-left"></div>
           <div class="env-flap-right"></div>
@@ -289,14 +260,14 @@
       </div>
     </section>
 
-    <!-- 5. Reception Schedule & Venue -->
+    <!-- 5. Events, Schedule & Venues -->
     <section class="block-section" id="events">
-      <p class="gold-kicker">RECEPTION CELEBRATION</p>
+      <p class="gold-kicker">WEDDING RECEPTION</p>
       <h2 class="serif-heading">Schedule &amp; Venue</h2>
       <div class="divider-diamond"><span>◆</span></div>
 
-      <div class="event-stack">
-        <article class="gold-event-card">
+    <div class="event-stack">
+<article class="gold-event-card">
           <div class="card-top-bar"></div>
           <div class="card-meta-row">
             <span class="pink-pill">RECEPTION</span>
@@ -363,7 +334,7 @@
 
       <form class="gold-event-card rsvp-card" id="rsvpForm">
         <p class="rsvp-intro">
-          Your presence and duas mean the world to us. Kindly confirm your attendance for the reception on WhatsApp.
+          Your presence and duas mean the world to us. Kindly confirm your attendance on WhatsApp.
         </p>
 
         <label class="field-label">
@@ -377,13 +348,13 @@
             <button type="button" class="choice-btn active" data-status="Joyfully Attending">
               Joyfully Attending
             </button>
-            <button type="button" class="choice-btn" data-status="Sending Blessings">
+            <button type="button" class="choice-btn" data-status="Sending Duas">
               Sending Duas
             </button>
           </div>
         </div>
 
-        <label class="field-label">
+        <label class="field-label" id="guestField">
           <span>Guests</span>
           <input id="guestCount" type="number" min="1" max="20" value="1" />
         </label>
@@ -429,6 +400,6 @@
     </footer>
   </main>
 
-  <script src="reception.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
